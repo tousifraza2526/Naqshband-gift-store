@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Partner Catalog Panel</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 92px;
+    }
+
+    .hidden { display: none !important; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; border: none; transition: 0.15s ease; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ===== LOGIN ===== */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .login-card h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .login-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger-outline { background: var(--surface); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-block { width: 100%; padding: 11px; font-size: 0.95rem; }
+    .error-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h2 { font-size: 1.1rem; line-height: 1.2; }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .container {
+      max-width: 1180px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    /* ===== LINK BAR ===== */
+    .link-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .link-info { min-width: 0; flex: 1; }
+    .link-info small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .link-url {
+      font-size: 0.88rem;
+      color: var(--primary);
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .link-btns { display: flex; gap: 8px; }
+
+    /* ===== STATS / QUICK FILTERS ===== */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .stat-card:hover { border-color: #cbd5e1; }
+    .stat-card.active { border-color: var(--primary); background: #eff6ff; }
+    .stat-card.alert-card.active { border-color: var(--danger); background: var(--danger-bg); }
+    .stat-num { font-size: 1.35rem; font-weight: 700; display: block; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-card.alert-card .stat-num { color: var(--danger); }
+
+    /* ===== BULK MARGIN & TOOLBAR ===== */
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1e293b;
+    }
+    .bulk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .bulk-row select,
+    .bulk-row input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      font-size: 0.88rem;
+    }
+    .bulk-row input[type="number"] { width: 105px; }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #334155;
+      padding: 0 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .toolbar input[type="search"] {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    .toolbar select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      font-size: 0.88rem;
+    }
+
+    /* ===== PRODUCT GRID ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s;
+    }
+    .card.dirty { border-color: var(--primary); }
+    .card.rate-changed { border-color: #f87171; }
+    .card.out-stock .card-img { filter: grayscale(0.7); opacity: 0.8; }
+
+    .img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badges {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .b-live { background: #059669; color: #fff; }
+    .b-pending { background: #f59e0b; color: #fff; }
+    .b-alert { background: #dc2626; color: #fff; }
+    .b-oos { background: #334155; color: #fff; }
+
+    .card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .card-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rate-banner {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .price-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .wholesale-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .wholesale-val { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .sell-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+    }
+    .sell-input:focus { border-color: var(--primary); outline: none; }
+    .sell-input.invalid { border-color: var(--danger); background: var(--danger-bg); }
+
+    .profit-line {
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .profit-ok { color: var(--success); }
+    .profit-loss { color: var(--danger); }
+    .profit-neutral { color: var(--muted); }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .switch-label input { width: 17px; height: 17px; accent-color: var(--success); cursor: pointer; }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .card-actions .btn { flex: 1; padding: 7px 9px; font-size: 0.78rem; }
+
+    /* ===== EMPTY STATE ===== */
+    .empty {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty h3 { color: var(--text); margin-bottom: 6px; }
+
+    /* ===== STICKY PUBLISH BAR ===== */
+    .publish-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.22);
+      transform: translateY(110%);
+      transition: transform 0.2s ease;
+    }
+    .publish-bar.show { transform: translateY(0); }
+    .publish-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .publish-text { font-size: 0.9rem; font-weight: 600; }
+    .publish-text span { color: #38bdf8; }
+    .publish-btns { display: flex; gap: 8px; }
+    .btn-ghost-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      max-width: 340px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { background: var(--success); }
+    .toast.err { background: var(--danger); }
+
+    @media (max-width: 520px) {
+      .price-box { grid-template-columns: 1fr 1fr; }
+      .bulk-row > * { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN VIEW ===== -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1>Partner Admin Panel</h1>
+      <p>Apna Shop ID aur PIN dal kar products aur selling prices manage karein.</p>
+      <div id="loginError" class="error-box hidden"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="shopIdInput">Shop ID</label>
+          <input id="shopIdInput" type="text" placeholder="e.g. shop1" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="pinInput">PIN / Password</label>
+          <input id="pinInput" type="password" placeholder="Apna PIN dalein" autocomplete="current-password" required>
+        </div>
+        <label class="remember-row">
+          <input id="rememberMe" type="checkbox">
+          Is device par login yaad rakhein
+        </label>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block">Login Karein</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== APP VIEW ===== -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h2 id="shopNameTitle">Partner Panel</h2>
+          <span id="shopIdSubtitle"></span>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-outline" type="button">↻ Refresh</button>
+          <button id="logoutBtn" class="btn btn-danger-outline" type="button">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Customer Link -->
+      <section class="link-bar">
+        <div class="link-info">
+          <small>Aapka Customer Catalog Link</small>
+          <div id="catalogUrlText" class="link-url"></div>
+        </div>
+        <div class="link-btns">
+          <button id="copyLinkBtn" class="btn btn-outline" type="button">Copy Link</button>
+          <a id="openLinkBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open Link</a>
+        </div>
+      </section>
+
+      <!-- Stats / Quick Filters -->
+      <section class="stats" id="statsBar">
+        <button class="stat-card active" data-filter="all" type="button">
+          <span class="stat-num" id="stAll">0</span>
+          <span class="stat-label">Sabhi Products</span>
+        </button>
+        <button class="stat-card" data-filter="pending" type="button">
+          <span class="stat-num" id="stPending">0</span>
+          <span class="stat-label">New / Pending</span>
+        </button>
+        <button class="stat-card" data-filter="live" type="button">
+          <span class="stat-num" id="stLive">0</span>
+          <span class="stat-label">Live (Catalog par)</span>
+        </button>
+        <button class="stat-card alert-card" data-filter="rate_changed" type="button">
+          <span class="stat-num" id="stChanged">0</span>
+          <span class="stat-label">Rate Badla</span>
+        </button>
+        <button class="stat-card" data-filter="oos" type="button">
+          <span class="stat-num" id="stOos">0</span>
+          <span class="stat-label">Out of Stock</span>
+        </button>
+      </section>
+
+      <!-- Bulk Margin -->
+      <section class="panel-box">
+        <div class="panel-title">
+          <span>Bulk Margin Tool (Ek Click Mein Price Lagayein)</span>
+        </div>
+        <div class="bulk-row">
+          <select id="bulkMode">
+            <option value="flat">Flat + ₹ jodein</option>
+            <option value="percent">Percent + % jodein</option>
+          </select>
+          <input id="bulkValue" type="number" min="0" step="1" value="150" placeholder="Value">
+          <select id="bulkScope">
+            <option value="pending">Sirf New / Pending par</option>
+            <option value="noprice">Sirf Bina Price walon par</option>
+            <option value="all">Sabhi Products par</option>
+          </select>
+          <label class="check-inline">
+            <input id="bulkRound" type="checkbox" checked>
+            Round ₹10
+          </label>
+          <label class="check-inline">
+            <input id="bulkPublish" type="checkbox" checked>
+            Live ON karein
+          </label>
+          <button id="bulkApplyBtn" class="btn btn-primary" type="button">Apply Margin</button>
+        </div>
+      </section>
+
+      <!-- Search & Filters -->
+      <section class="toolbar">
+        <input id="searchInput" type="search" placeholder="Product naam ya code search karein...">
+        <select id="categorySelect">
+          <option value="all">Sabhi Categories</option>
+        </select>
+        <select id="statusSelect">
+          <option value="all">Status: Sabhi</option>
+          <option value="pending">New / Pending</option>
+          <option value="live">Live Only</option>
+          <option value="rate_changed">Rate Badla</option>
+          <option value="oos">Out of Stock</option>
+        </select>
+      </section>
+
+      <!-- Product Grid -->
+      <section id="productGrid" class="grid"></section>
+
+      <!-- Empty State -->
+      <section id="emptyState" class="empty hidden">
+        <h3 id="emptyTitle">Koi product nahi mila</h3>
+        <p id="emptyDesc">Abhi koi naya product sync nahi hua hai. Main store se products aate hi yahan dikhenge.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Publish Bar -->
+  <div id="publishBar" class="publish-bar">
+    <div class="publish-inner">
+      <div class="publish-text">
+        <span id="dirtyCount">0</span> product(s) mein changes save/publish nahi hue hain.
+      </div>
+      <div class="publish-btns">
+        <button id="discardBtn" class="btn btn-ghost-dark" type="button">Discard</button>
+        <button id="publishAllBtn" class="btn btn-success" type="button">Save &amp; Publish Catalog</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // APNA DEPLOYED APPS SCRIPT /exec URL YAHAAN PASTE KAREIN
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxgfjy5assfYiuMYblGiQBhxJHSKVhEi7rKcoE83vYc4zA_27QJe4a5VEkwOkOWLSuR/exec';
+    const AUTH_KEY = 'pc_partner_auth_v1';
+
+    const state = {
+      shopId: '',
+      pin: '',
+      shop: null,
+      products: [],
+      edits: {},        // product_id -> { selling_price: ''|number, is_published: boolean }
+      dirty: new Set(), // product_id values with unsaved changes
+      filter: 'all',
+      search: '',
+      category: 'all',
+      busy: false
+    };
+
+    const $ = id => document.getElementById(id);
+
+    // ===== HELPERS =====
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.className = 'toast'; }, 3500);
+    }
+
+    function safeImagePath(rawPath) {
+      const p = String(rawPath || '').trim();
+      if (!p) return '';
+      if (/^https?:\/\//i.test(p)) return p;
+      return './' + p.replace(/^\/+/, '');
+    }
+
+    function getCatalogUrl(shopId) {
+      return new URL('./?shop=' + encodeURIComponent(shopId), window.location.href).href;
+    }
+
+    function saveAuth(shopId, pin, remember) {
+      const payload = JSON.stringify({ shopId, pin });
+      sessionStorage.setItem(AUTH_KEY, payload);
+      if (remember) {
+        localStorage.setItem(AUTH_KEY, payload);
+      } else {
+        localStorage.removeItem(AUTH_KEY);
+      }
+    }
+
+    function loadSavedAuth() {
+      try {
+        const s = sessionStorage.getItem(AUTH_KEY) || localStorage.getItem(AUTH_KEY);
+        return s ? JSON.parse(s) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearAuth() {
+      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(AUTH_KEY);
+    }
+
+    async function apiPost(payload) {
+      if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        throw new Error('Pehle partner-admin.html mein apna sahi Apps Script API_URL paste karein.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        throw new Error('Server error (' + res.status + '). Dubara koshish karein.');
+      }
+      const data = await res.json();
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) ? data.error : 'Request fail ho gayi.');
+      }
+      return data;
+    }
+
+    function getProfitHtml(wholesale, sellRaw) {
+      if (sellRaw === '' || sellRaw === null || isNaN(Number(sellRaw))) {
+        return { cls: 'profit-neutral', text: 'Selling price dal kar munafa dekhein' };
+      }
+      const sell = Number(sellRaw);
+      const diff = sell - Number(wholesale);
+      const pct = wholesale > 0 ? Math.round((diff / wholesale) * 100) : 0;
+      if (diff < 0) {
+        return { cls: 'profit-loss', text: 'Nuksan: -₹' + Math.abs(diff) + ' (' + pct + '%)' };
+      }
+      if (diff === 0) {
+        return { cls: 'profit-neutral', text: 'No margin: ₹0 (Cost barabar)' };
+      }
+      return { cls: 'profit-ok', text: 'Munafa: +₹' + diff + ' (' + pct + '%)' };
+    }
+
+    function isItemDirty(pid) {
+      const p = state.products.find(x => x.product_id === pid);
+      const e = state.edits[pid];
+      if (!p || !e) return false;
+      const origPrice = (p.selling_price === '' || p.selling_price === null) ? '' : String(p.selling_price);
+      const curPrice = (e.selling_price === '' || e.selling_price === null) ? '' : String(e.selling_price);
+      return origPrice !== curPrice || Boolean(p.is_published) !== Boolean(e.is_published);
+    }
+
+    // ===== LOGIN & DATA LOADING =====
+    async function loginAndLoad(shopId, pin, remember) {
+      const btn = $('loginBtn');
+      const errBox = $('loginError');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      try {
+        const data = await apiPost({
+          action: 'getShopProducts',
+          shop_id: shopId,
+          pin: pin
+        });
+
+        state.shopId = data.shop.shop_id;
+        state.pin = pin;
+        state.shop = data.shop;
+        saveAuth(state.shopId, pin, remember);
+        hydrateProducts(data.products || []);
+
+        $('loginView').classList.add('hidden');
+        $('appView').classList.remove('hidden');
+        renderHeader();
+        renderCategories();
+        renderStats();
+        renderGrid();
+        updatePublishBar();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+        if ($('appView').classList.contains('hidden') === false) {
+          showToast(err.message, 'err');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Login Karein';
+      }
+    }
+
+    async function refreshProducts() {
+      if (state.dirty.size > 0 && !confirm('Unsaved changes hat jayenge. Phir bhi refresh karein?')) {
+        return;
+      }
+      const btn = $('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+      try {
+        const data = await apiPost({
+          action: 'getShopProducts',
+          shop_id: state.shopId,
+          pin: state.pin
+        });
+        state.shop = data.shop;
+        hydrateProducts(data.products || []);
+        renderHeader();
+        renderCategories();
+        renderStats();
+        renderGrid();
+        updatePublishBar();
+        showToast('Products refreshed!', 'ok');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Refresh';
+      }
+    }
+
+    function hydrateProducts(list) {
+      state.products = list;
+      state.edits = {};
+      state.dirty.clear();
+      list.forEach(p => {
+        state.edits[p.product_id] = {
+          selling_price: (p.selling_price === '' || p.selling_price === null) ? '' : Number(p.selling_price),
+          is_published: Boolean(p.is_published)
+        };
+      });
+    }
+
+    // ===== RENDER =====
+    function renderHeader() {
+      $('shopNameTitle').textContent = state.shop.shop_name || 'Partner Panel';
+      $('shopIdSubtitle').textContent = 'Shop ID: ' + state.shop.shop_id;
+      const url = getCatalogUrl(state.shop.shop_id);
+      $('catalogUrlText').textContent = url;
+      $('openLinkBtn').href = url;
+    }
+
+    function renderCategories() {
+      const sel = $('categorySelect');
+      const prev = state.category;
+      const cats = Array.from(new Set(state.products.map(p => p.category || 'General'))).sort();
+      sel.innerHTML = '<option value="all">Sabhi Categories</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(prev)) {
+        sel.value = prev;
+      } else {
+        state.category = 'all';
+        sel.value = 'all';
+      }
+    }
+
+    function renderStats() {
+      const all = state.products.length;
+      const live = state.products.filter(p => state.edits[p.product_id]?.is_published).length;
+      const pending = state.products.filter(p => !state.edits[p.product_id]?.is_published).length;
+      const changed = state.products.filter(p => p.rate_changed).length;
+      const oos = state.products.filter(p => !p.in_stock).length;
+
+      $('stAll').textContent = all;
+      $('stPending').textContent = pending;
+      $('stLive').textContent = live;
+      $('stChanged').textContent = changed;
+      $('stOos').textContent = oos;
+
+      document.querySelectorAll('#statsBar .stat-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === state.filter);
+      });
+      $('statusSelect').value = state.filter;
+    }
+
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return state.products.filter(p => {
+        const edit = state.edits[p.product_id] || { is_published: false };
+        if (state.filter === 'pending' && edit.is_published) return false;
+        if (state.filter === 'live' && !edit.is_published) return false;
+        if (state.filter === 'rate_changed' && !p.rate_changed) return false;
+        if (state.filter === 'oos' && p.in_stock) return false;
+        if (state.category !== 'all' && (p.category || 'General') !== state.category) return false;
+        if (q) {
+          const hay = (p.title + ' ' + p.product_id + ' ' + p.category).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderGrid() {
+      const grid = $('productGrid');
+      const empty = $('emptyState');
+      const list = getFilteredProducts();
+
+      if (state.products.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        $('emptyTitle').textContent = 'Abhi koi product nahi hai';
+        $('emptyDesc').textContent = 'Jab main store se products sync honge to yahan dikhenge.';
+        return;
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        $('emptyTitle').textContent = 'Is filter mein koi product nahi mila';
+        $('emptyDesc').textContent = 'Search ya filter badal kar dekhein.';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(p => {
+        const pid = p.product_id;
+        const edit = state.edits[pid];
+        const isDirty = state.dirty.has(pid);
+        const profit = getProfitHtml(p.wholesale_price, edit.selling_price);
+        const imgSrc = safeImagePath(p.image);
+        const cardCls = [
+          'card',
+          isDirty ? 'dirty' : '',
+          p.rate_changed ? 'rate-changed' : '',
+          !p.in_stock ? 'out-stock' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <article class="${cardCls}" data-pid="${escapeHtml(pid)}">
+            <div class="img-wrap">
+              <img class="card-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" loading="lazy"
+                   onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e2e8f0%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-family=%22Arial%22 font-size=%2218%22>No Photo</text></svg>'">
+              <div class="badges">
+                <span class="badge ${edit.is_published ? 'b-live' : 'b-pending'}" data-role="pub-badge">
+                  ${edit.is_published ? 'LIVE' : 'PENDING'}
+                </span>
+                ${p.rate_changed ? '<span class="badge b-alert">RATE BADLA</span>' : ''}
+                ${!p.in_stock ? '<span class="badge b-oos">OUT OF STOCK</span>' : ''}
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div>
+                <div class="card-title">${escapeHtml(p.title)}</div>
+                <div class="card-meta">
+                  <span>Code: <b>${escapeHtml(pid)}</b></span>
+                  <span>${escapeHtml(p.category || 'General')}</span>
+                  <span>${escapeHtml(p.making_time || '2-3 din')}</span>
+                </div>
+              </div>
+
+              ${p.rate_changed ? `
+                <div class="rate-banner">
+                  Wholesale rate update hua: ₹${escapeHtml(p.last_wholesale_price)} → ₹${escapeHtml(p.wholesale_price)}
+                </div>
+              ` : ''}
+
+              <div class="price-box">
+                <div>
+                  <div class="wholesale-label">Aapka Rate (Cost)</div>
+                  <div class="wholesale-val">₹${escapeHtml(p.wholesale_price)}</div>
+                </div>
+                <div>
+                  <div class="wholesale-label">Customer Price (₹)</div>
+                  <input class="sell-input" type="number" min="1" step="1"
+                         data-role="price-input"
+                         value="${edit.selling_price === '' ? '' : escapeHtml(edit.selling_price)}"
+                         placeholder="e.g. ${Math.round(p.wholesale_price * 1.4)}">
+                </div>
+              </div>
+
+              <div class="profit-line ${profit.cls}" data-role="profit">${escapeHtml(profit.text)}</div>
+
+              <div class="card-footer">
+                <div class="toggle-row">
+                  <label class="switch-label">
+                    <input type="checkbox" data-role="pub-toggle" ${edit.is_published ? 'checked' : ''}>
+                    Catalog par dikhayein
+                  </label>
+                  ${p.rate_changed ? `<button class="btn btn-outline" style="padding:4px 8px;font-size:0.75rem;" type="button" data-role="ack-rate">Rate OK</button>` : ''}
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-outline" type="button" data-role="status-img">Status Photo</button>
+                  <button class="btn btn-primary" type="button" data-role="save-one">Save &amp; Post</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function syncCardDom(pid) {
+      const card = document.querySelector(`.card[data-pid="${CSS.escape(pid)}"]`);
+      const p = state.products.find(x => x.product_id === pid);
+      const edit = state.edits[pid];
+      if (!card || !p || !edit) return;
+
+      const isDirty = state.dirty.has(pid);
+      card.classList.toggle('dirty', isDirty);
+
+      const badge = card.querySelector('[data-role="pub-badge"]');
+      if (badge) {
+        badge.textContent = edit.is_published ? 'LIVE' : 'PENDING';
+        badge.className = 'badge ' + (edit.is_published ? 'b-live' : 'b-pending');
+      }
+
+      const input = card.querySelector('[data-role="price-input"]');
+      if (input) input.classList.remove('invalid');
+
+      const profit = getProfitHtml(p.wholesale_price, edit.selling_price);
+      const profitEl = card.querySelector('[data-role="profit"]');
+      if (profitEl) {
+        profitEl.textContent = profit.text;
+        profitEl.className = 'profit-line ' + profit.cls;
+      }
+    }
+
+    function updatePublishBar() {
+      const count = state.dirty.size;
+      $('dirtyCount').textContent = count;
+      $('publishBar').classList.toggle('show', count > 0);
+      renderStats();
+    }
+
+    // ===== GRID EVENTS (Delegated — prevents focus loss on mobile) =====
+    $('productGrid').addEventListener('input', e => {
+      if (e.target.dataset.role !== 'price-input') return;
+      const card = e.target.closest('.card');
+      const pid = card.dataset.pid;
+      const raw = e.target.value.trim();
+      state.edits[pid].selling_price = raw === '' ? '' : Number(raw);
+      if (isItemDirty(pid)) state.dirty.add(pid);
+      else state.dirty.delete(pid);
+      syncCardDom(pid);
+      updatePublishBar();
+    });
+
+    $('productGrid').addEventListener('change', e => {
+      if (e.target.dataset.role !== 'pub-toggle') return;
+      const card = e.target.closest('.card');
+      const pid = card.dataset.pid;
+      state.edits[pid].is_published = e.target.checked;
+      if (isItemDirty(pid)) state.dirty.add(pid);
+      else state.dirty.delete(pid);
+      syncCardDom(pid);
+      updatePublishBar();
+    });
+
+    $('productGrid').addEventListener('click', e => {
+      const role = e.target.dataset.role;
+      if (!role) return;
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const pid = card.dataset.pid;
+
+      if (role === 'save-one' || role === 'ack-rate') {
+        publishItems([pid]);
+      } else if (role === 'status-img') {
+        downloadStatusImage(pid);
+      }
+    });
+
+    // ===== BULK MARGIN =====
+    $('bulkApplyBtn').addEventListener('click', () => {
+      const mode = $('bulkMode').value;
+      const val = Number($('bulkValue').value);
+      const scope = $('bulkScope').value;
+      const round10 = $('bulkRound').checked;
+      const autoLive = $('bulkPublish').checked;
+
+      if (!isFinite(val) || val < 0) {
+        showToast('Sahi margin value dalein.', 'err');
+        return;
+      }
+
+      let updated = 0;
+      state.products.forEach(p => {
+        const edit = state.edits[p.product_id];
+        if (scope === 'pending' && edit.is_published) return;
+        if (scope === 'noprice' && edit.selling_price !== '' && Number(edit.selling_price) > 0) return;
+
+        let newPrice = mode === 'flat'
+          ? Number(p.wholesale_price) + val
+          : Number(p.wholesale_price) * (1 + val / 100);
+
+        if (round10) newPrice = Math.round(newPrice / 10) * 10;
+        else newPrice = Math.round(newPrice);
+
+        if (newPrice < 1) newPrice = 1;
+        edit.selling_price = newPrice;
+        if (autoLive) edit.is_published = true;
+
+        if (isItemDirty(p.product_id)) state.dirty.add(p.product_id);
+        else state.dirty.delete(p.product_id);
+        updated++;
+      });
+
+      renderGrid();
+      updatePublishBar();
+      if (updated === 0) {
+        showToast('Is scope mein koi product update karne layak nahi tha.');
+      } else {
+        showToast(updated + ' products par margin lag gaya. Check karke "Save & Publish" dabayein.', 'ok');
+      }
+    });
+
+    // ===== PUBLISH =====
+    async function publishItems(pidList) {
+      if (state.busy || !pidList.length) return;
+
+      const payloadItems = [];
+      let belowCostCount = 0;
+
+      for (const pid of pidList) {
+        const p = state.products.find(x => x.product_id === pid);
+        const edit = state.edits[pid];
+        if (!p || !edit) continue;
+
+        const priceNum = (edit.selling_price === '' || edit.selling_price === null) ? '' : Number(edit.selling_price);
+        if (edit.is_published && (!isFinite(priceNum) || priceNum <= 0)) {
+          const card = document.querySelector(`.card[data-pid="${CSS.escape(pid)}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = card.querySelector('[data-role="price-input"]');
+            if (inp) { inp.classList.add('invalid'); inp.focus(); }
+          }
+          showToast('"' + p.title + '" ke liye valid selling price dalein.', 'err');
+          return;
+        }
+        if (edit.is_published && priceNum < Number(p.wholesale_price)) {
+          belowCostCount++;
+        }
+
+        payloadItems.push({
+          product_id: pid,
+          selling_price: priceNum,
+          is_published: Boolean(edit.is_published)
+        });
+      }
+
+      if (belowCostCount > 0) {
+        const ok = confirm(belowCostCount + ' product(s) ka selling price wholesale rate se kam hai. Phir bhi publish karein?');
+        if (!ok) return;
+      }
+
+      state.busy = true;
+      const mainBtn = $('publishAllBtn');
+      const oldText = mainBtn.textContent;
+      mainBtn.disabled = true;
+      mainBtn.textContent = 'Publishing...';
+
+      try {
+        const res = await apiPost({
+          action: 'publishCatalog',
+          shop_id: state.shopId,
+          pin: state.pin,
+          items: payloadItems
+        });
+
+        payloadItems.forEach(item => {
+          const p = state.products.find(x => x.product_id === item.product_id);
+          if (p) {
+            p.selling_price = item.selling_price;
+            p.is_published = item.is_published;
+            p.last_wholesale_price = p.wholesale_price;
+            p.rate_changed = false;
+          }
+          state.dirty.delete(item.product_id);
+        });
+
+        renderGrid();
+        updatePublishBar();
+        showToast('Catalog live ho gaya! Total Live: ' + res.published_count, 'ok');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        state.busy = false;
+        mainBtn.disabled = false;
+        mainBtn.textContent = oldText;
+      }
+    }
+
+    $('publishAllBtn').addEventListener('click', () => publishItems(Array.from(state.dirty)));
+
+    $('discardBtn').addEventListener('click', () => {
+      if (!confirm('Saare unsaved changes hata dein?')) return;
+      hydrateProducts(state.products);
+      renderGrid();
+      updatePublishBar();
+      showToast('Changes discarded.');
+    });
+
+    // ===== WHATSAPP STATUS IMAGE GENERATOR =====
+    function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+          if (lines.length === maxLines - 1) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      if (lines.length > maxLines) lines.length = maxLines;
+      return lines;
+    }
+
+    function downloadStatusImage(pid) {
+      const p = state.products.find(x => x.product_id === pid);
+      const edit = state.edits[pid];
+      if (!p) return;
+
+      const src = safeImagePath(p.image);
+      if (!src) { showToast('Is product ki photo available nahi hai.', 'err'); return; }
+
+      showToast('Status photo ban rahi hai...');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const W = 1080, H = 1080;
+          const canvas = document.createElement('canvas');
+          canvas.width = W; canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          // Background gradient
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Top shop bar
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, 110);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 42px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.shop.shop_name || 'Gift Catalog', W / 2, 70);
+
+          // Product photo (cover crop inside rounded frame)
+          const fx = 90, fy = 145, fw = 900, fh = 640, r = 28;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(fx + r, fy);
+          ctx.arcTo(fx + fw, fy, fx + fw, fy + fh, r);
+          ctx.arcTo(fx + fw, fy + fh, fx, fy + fh, r);
+          ctx.arcTo(fx, fy + fh, fx, fy, r);
+          ctx.arcTo(fx, fy, fx + fw, fy, r);
+          ctx.closePath();
+          ctx.clip();
+
+          const imgRatio = img.width / img.height;
+          const boxRatio = fw / fh;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (imgRatio > boxRatio) {
+            sw = img.height * boxRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / boxRatio;
+            sy = (img.height - sh) / 2;
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(fx, fy, fw, fh);
+          ctx.drawImage(img, sx, sy, sw, sh, fx, fy, fw, fh);
+          ctx.restore();
+
+          // Title
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 38px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          const lines = wrapCanvasText(ctx, p.title, 620, 2);
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 90, 855 + idx * 48);
+          });
+
+          // Price pill
+          const hasPrice = edit && edit.selling_price !== '' && Number(edit.selling_price) > 0;
+          const priceText = hasPrice ? ('₹' + Number(edit.selling_price)) : 'DM for Price';
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.roundRect(730, 825, 260, 100, 20);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = hasPrice ? 'bold 54px Arial, sans-serif' : 'bold 34px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(priceText, 860, hasPrice ? 892 : 886);
+
+          // Footer meta
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '26px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Code: ' + p.product_id + '   •   Ready in: ' + (p.making_time || '2-3 din'), 90, 995);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#cbd5e1';
+          const wa = state.shop.whatsapp ? ('Order WhatsApp: +' + state.shop.whatsapp) : 'Order on WhatsApp';
+          ctx.fillText(wa, W - 90, 995);
+
+          const link = document.createElement('a');
+          link.download = p.product_id + '-status.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Status photo download ho gayi!', 'ok');
+        } catch (err) {
+          showToast('Photo export nahi ho saki (CORS ya browser issue).', 'err');
+        }
+      };
+      img.onerror = () => showToast('Photo load nahi hui — check karein file images/ folder mein ho.', 'err');
+      img.src = src;
+    }
+
+    // ===== FILTERS & MISC =====
+    $('statsBar').addEventListener('click', e => {
+      const btn = e.target.closest('.stat-card');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      renderStats();
+      renderGrid();
+    });
+
+    $('statusSelect').addEventListener('change', e => {
+      state.filter = e.target.value;
+      renderStats();
+      renderGrid();
+    });
+
+    $('categorySelect').addEventListener('change', e => {
+      state.category = e.target.value;
+      renderGrid();
+    });
+
+    $('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+
+    $('copyLinkBtn').addEventListener('click', async () => {
+      const url = getCatalogUrl(state.shop.shop_id);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Customer link copy ho gaya!', 'ok');
+      } catch (e) {
+        prompt('Ye link copy karein:', url);
+      }
+    });
+
+    $('refreshBtn').addEventListener('click', refreshProducts);
+
+    $('logoutBtn').addEventListener('click', () => {
+      if (state.dirty.size > 0 && !confirm('Unsaved changes hat jayenge. Logout karein?')) return;
+      clearAuth();
+      state.products = [];
+      state.edits = {};
+      state.dirty.clear();
+      $('pinInput').value = '';
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+    });
+
+    $('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const sid = $('shopIdInput').value.trim();
+      const pin = $('pinInput').value.trim();
+      const remember = $('rememberMe').checked;
+      if (!sid || !pin) return;
+      loginAndLoad(sid, pin, remember);
+    });
+
+    window.addEventListener('beforeunload', e => {
+      if (state.dirty.size > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // ===== INIT =====
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const urlShop = params.get('shop');
+      if (urlShop) $('shopIdInput').value = urlShop;
+
+      const saved = loadSavedAuth();
+      if (saved && saved.shopId && saved.pin && (!urlShop || urlShop === saved.shopId)) {
+        $('shopIdInput').value = saved.shopId;
+        $('pinInput').value = saved.pin;
+        $('rememberMe').checked = Boolean(localStorage.getItem(AUTH_KEY));
+        loginAndLoad(saved.shopId, saved.pin, Boolean(localStorage.getItem(AUTH_KEY)));
+      }
+    })();
+  </script>
+</body>
+</html>
