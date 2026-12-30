@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner Catalog Manager</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#f8f5ef; --card:#ffffff; --gold:#855e04; --gold-dark:#684902;
+      --gold-soft:#fdf6e3; --gold-bdr:#e6d5b2; --dark:#1a1815;
+      --text:#22201c; --muted:#6b645a; --bdr:#e7e0d3; --green:#15803d; --red:#b91c1c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .hidden { display:none !important; }
+
+    /* Login */
+    .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card {
+      width:100%; max-width:390px; background:var(--card); border:1px solid var(--bdr);
+      border-radius:16px; padding:28px 24px; box-shadow:0 12px 32px rgba(26,24,21,.08);
+    }
+    .login-card h1 { font-size:22px; color:var(--dark); margin-bottom:4px; }
+    .login-card p { font-size:13px; color:var(--muted); margin-bottom:18px; }
+    .fld { margin-bottom:13px; }
+    .fld label { display:block; font-size:12px; font-weight:700; color:var(--dark); margin-bottom:5px; }
+    .inp {
+      width:100%; padding:10px 12px; border:1.5px solid #d8d0c0; border-radius:9px;
+      font-size:14px; background:#fffdf9; color:var(--dark); outline:none; font-family:inherit;
+    }
+    .inp:focus { border-color:var(--gold); background:#fff; }
+    .btn {
+      padding:10px 15px; border-radius:9px; border:1px solid var(--gold); background:var(--gold);
+      color:#fff; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit;
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;
+    }
+    .btn:hover { background:var(--gold-dark); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .btn-dark { background:var(--dark); border-color:var(--dark); }
+    .btn-light { background:#fff; border-color:#d6cebe; color:var(--dark); }
+    .err-msg { color:var(--red); font-size:12.5px; font-weight:600; margin-top:8px; min-height:18px; }
+
+    /* Topbar */
+    .topbar {
+      position:sticky; top:0; z-index:40; background:var(--dark); color:#fff;
+      border-bottom:1px solid rgba(255,255,255,.1);
+    }
+    .tb-in {
+      max-width:1100px; margin:0 auto; padding:11px 14px;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .tb-brand { display:flex; flex-direction:column; }
+    .tb-brand strong { font-size:16px; color:#f3c85c; }
+    .tb-brand span { font-size:11px; color:#cfc7b8; }
+    .tb-acts { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+    .tb-btn {
+      padding:7px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.08); color:#fff; font-size:12px; font-weight:700;
+      cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:5px;
+    }
+    .tb-btn.pub { background:#b8860b; border-color:#d4a227; }
+    .tb-btn.pub:hover { background:#9c7007; }
+
+    /* Main */
+    .wrap { max-width:1100px; margin:0 auto; padding:16px 14px 86px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    .stat {
+      background:var(--card); border:1px solid var(--bdr); border-radius:12px;
+      padding:12px 14px; text-align:center;
+    }
+    .stat strong { display:block; font-size:22px; color:var(--dark); }
+    .stat span { font-size:11.5px; color:var(--muted); font-weight:600; }
+    .stat.new-hi { background:var(--gold-soft); border-color:var(--gold-bdr); }
+    .stat.new-hi strong { color:var(--gold-dark); }
+
+    .card {
+      background:var(--card); border:1px solid var(--bdr); border-radius:12px;
+      padding:14px 16px; margin-bottom:14px;
+    }
+    .card-hdr {
+      display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;
+      font-size:14px; font-weight:700; color:var(--dark);
+    }
+    .set-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; }
+    @media (min-width:680px) { .set-grid { grid-template-columns:1fr 1fr 1.2fr; } }
+
+    .toolbar {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:10px; margin-bottom:12px;
+    }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+    .tbtn {
+      padding:7px 13px; border-radius:999px; border:1px solid #d6cebe; background:#fff;
+      color:var(--text); font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .tbtn.active { background:var(--gold); border-color:var(--gold); color:#fff; }
+
+    .prod-list { display:grid; gap:11px; }
+    .p-card {
+      background:var(--card); border:1.5px solid var(--bdr); border-radius:12px; padding:12px;
+      display:grid; grid-template-columns:72px 1fr; gap:12px; align-items:start;
+    }
+    @media (min-width:800px) {
+      .p-card { grid-template-columns:76px 1.35fr 1.2fr auto; align-items:center; }
+    }
+    .p-card.is-live { border-color:#86efac; background:#fbfffc; }
+    .p-card.is-new { border-color:#e6c46a; background:#fffdf5; }
+    .p-img {
+      width:72px; height:72px; border-radius:9px; object-fit:cover;
+      border:1px solid var(--bdr); background:#f5f0e6;
+    }
+    .p-title { font-size:14px; font-weight:700; color:var(--dark); line-height:1.35; }
+    .p-meta { font-size:11.5px; color:var(--muted); margin-top:3px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .pill {
+      display:inline-block; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700;
+    }
+    .pill-new { background:#fef3c7; color:#92400e; }
+    .pill-ws { background:var(--gold-soft); color:var(--gold-dark); border:1px solid var(--gold-bdr); font-size:12px; padding:3px 9px; margin-top:6px; }
+    .pill-out { background:#fee2e2; color:var(--red); }
+
+    .price-inputs {
+      grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+      border-top:1px dashed var(--bdr); padding-top:10px;
+    }
+    @media (min-width:800px) {
+      .price-inputs { grid-column:auto; border-top:none; padding-top:0; }
+    }
+    .pi-lbl { font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:3px; }
+    .pi-inp {
+      width:100%; padding:8px 9px; border:1.5px solid #d6cebe; border-radius:8px;
+      font-size:14px; font-weight:700; color:var(--dark); background:#fff; outline:none;
+    }
+    .pi-inp:focus { border-color:var(--gold); }
+    .margin-txt { grid-column:1 / -1; font-size:12px; font-weight:700; color:var(--green); }
+    .margin-txt.bad { color:var(--red); }
+
+    .pub-col {
+      grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between;
+      border-top:1px solid #f1eadc; padding-top:8px;
+    }
+    @media (min-width:800px) {
+      .pub-col { grid-column:auto; flex-direction:column; align-items:flex-end; border-top:none; padding-top:0; gap:4px; }
+    }
+    .switch { display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:12.5px; font-weight:700; }
+    .switch input { width:18px; height:18px; accent-color:var(--green); cursor:pointer; }
+
+    .sticky-save {
+      position:fixed; left:0; right:0; bottom:0; z-index:45; background:rgba(26,24,21,.96);
+      color:#fff; padding:11px 16px; display:flex; align-items:center; justify-content:center; gap:12px;
+      box-shadow:0 -4px 20px rgba(0,0,0,.18);
+    }
+    .sticky-save span { font-size:13px; color:#f3c85c; font-weight:600; }
+    .toast {
+      position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:99;
+      background:#1a1815; color:#fff; padding:10px 18px; border-radius:999px;
+      font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.22); display:none;
+    }
+    .toast.show { display:block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <h1>Partner Admin Login</h1>
+      <p>Apne catalog ke prices set karne aur live store publish karne ke liye login karein.</p>
+      <div class="fld">
+        <label for="l-shop">Shop ID</label>
+        <input id="l-shop" class="inp" type="text" value="shop1" required autocomplete="username" />
+      </div>
+      <div class="fld">
+        <label for="l-pin">Login PIN</label>
+        <input id="l-pin" class="inp" type="password" placeholder="Apna PIN daalein" required autocomplete="current-password" />
+      </div>
+      <button type="submit" id="l-btn" class="btn" style="width:100%;height:44px;">Login Karein</button>
+      <div id="l-err" class="err-msg"></div>
+    </form>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="tb-in">
+        <div class="tb-brand">
+          <strong id="tb-shop-name">Gift Store</strong>
+          <span id="tb-shop-id">Partner Catalog Panel</span>
+        </div>
+        <div class="tb-acts">
+          <button type="button" class="tb-btn" id="copy-link-btn">🔗 Copy Customer Link</button>
+          <a id="open-store-link" class="tb-btn" href="./" target="_blank" rel="noopener">Store Dekhein ↗</a>
+          <button type="button" class="tb-btn pub" id="pub-btn-top">🚀 Save &amp; Publish</button>
+          <button type="button" class="tb-btn" id="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="stats">
+        <div class="stat"><strong id="st-total">0</strong><span>Total Products</span></div>
+        <div class="stat new-hi"><strong id="st-new">0</strong><span>New / Pending</span></div>
+        <div class="stat"><strong id="st-live">0</strong><span>Live on Store</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr" id="toggle-settings">
+          <span>⚙️ Shop Name, WhatsApp &amp; Tagline Settings</span>
+          <span style="font-size:12px;color:var(--gold-dark);">Edit ▾</span>
+        </div>
+        <div id="settings-body" class="set-grid hidden">
+          <div>
+            <label class="pi-lbl" for="s-name">Shop Name (Customer ko dikhega)</label>
+            <input id="s-name" class="inp" type="text" placeholder="e.g. Naqshband Gift Store" />
+          </div>
+          <div>
+            <label class="pi-lbl" for="s-wa">WhatsApp Number (91 ke saath)</label>
+            <input id="s-wa" class="inp" type="tel" placeholder="e.g. 919876543210" />
+          </div>
+          <div>
+            <label class="pi-lbl" for="s-tag">Store Tagline</label>
+            <input id="s-tag" class="inp" type="text" placeholder="Handcrafted Custom Gifts & Keepsakes" />
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs">
+          <button type="button" class="tbtn active" data-f="all">All</button>
+          <button type="button" class="tbtn" data-f="new">🆕 New / Pending</button>
+          <button type="button" class="tbtn" data-f="live">✅ Live Published</button>
+          <button type="button" class="tbtn" data-f="out">🚫 Out of Stock</button>
+        </div>
+        <input id="search-inp" class="inp" style="max-width:280px;padding:8px 12px;" type="text" placeholder="🔍 Product search karein..." />
+      </div>
+
+      <div id="prod-list" class="prod-list"></div>
+    </main>
+
+    <div id="sticky-save" class="sticky-save hidden">
+      <span>Unsaved changes hain</span>
+      <button type="button" class="btn" id="pub-btn-bottom">🚀 Save &amp; Publish Store</button>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // APNA APPS SCRIPT WEB APP URL NEECHE PASTE KAREIN
+    // =====================================================================
+    const API_URL = "YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN";
+
+    let SESSION = { shopId: "", pin: "", liveUrl: "" };
+    let ITEMS = [];
+    let FILTER = "all";
+    let QUERY = "";
+    let DIRTY = false;
+
+    const $ = id => document.getElementById(id);
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function setDirty(v) {
+      DIRTY = !!v;
+      $("sticky-save").classList.toggle("hidden", !DIRTY);
+    }
+
+    function getCustomerUrl() {
+      const base = SESSION.liveUrl || (location.origin + location.pathname.replace(/[^/]*$/, ""));
+      if (!SESSION.shopId || SESSION.shopId.toLowerCase() === "shop1") return base;
+      return base + "?shop=" + encodeURIComponent(SESSION.shopId);
+    }
+
+    function updateStats() {
+      const total = ITEMS.length;
+      const live = ITEMS.filter(p => p.published && Number(p.sellingPrice) > 0).length;
+      const pending = ITEMS.filter(p => p.isNew || !p.published || !(Number(p.sellingPrice) > 0)).length;
+      $("st-total").textContent = total;
+      $("st-new").textContent = pending;
+      $("st-live").textContent = live;
+    }
+
+    function calcMarginHtml(ws, sp) {
+      const sell = Number(sp) || 0;
+      const cost = Number(ws) || 0;
+      if (sell <= 0) return { text: "Selling Price daalein (Customer rate)", bad: false };
+      const m = sell - cost;
+      if (m > 0) return { text: `✅ Aapka Profit / Margin: +₹${m}`, bad: false };
+      if (m === 0) return { text: `⚠️ No Profit (₹0 margin)`, bad: true };
+      return { text: `❌ Loss ho raha hai: -₹${Math.abs(m)}`, bad: true };
+    }
+
+    function renderProducts() {
+      updateStats();
+      const box = $("prod-list");
+      const q = QUERY.trim().toLowerCase();
+
+      const list = ITEMS.filter(p => {
+        const isLive = p.published && Number(p.sellingPrice) > 0;
+        if (FILTER === "new" && !(p.isNew || !isLive)) return false;
+        if (FILTER === "live" && !isLive) return false;
+        if (FILTER === "out" && p.inStock !== false) return false;
+        if (q) {
+          const hay = `${p.id} ${p.title} ${p.categoryName || p.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:34px 16px;">${
+          ITEMS.length ? "Is filter mein koi product nahi mila." : "Abhi koi product sync nahi hua hai. Supplier ke sync karne ke baad naye products yahan dikhenge."
+        }</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(p => {
+        const isLive = p.published && Number(p.sellingPrice) > 0;
+        const mInfo = calcMarginHtml(p.wholesalePrice, p.sellingPrice);
+        return `
+          <article class="p-card ${isLive ? "is-live" : (p.isNew ? "is-new" : "")}" id="pc-${esc(p.id)}">
+            ${p.image ? `<img class="p-img" src="${esc(p.image)}" alt="" loading="lazy" />` : `<div class="p-img"></div>`}
+            <div>
+              <div class="p-title">${esc(p.title)}</div>
+              <div class="p-meta">
+                <span>ID: #${esc(p.id)}</span>
+                <span>&bull; ${esc(p.categoryName || p.category)}</span>
+                ${p.isNew ? `<span class="pill pill-new">🆕 NEW</span>` : ""}
+                ${p.inStock === false ? `<span class="pill pill-out">Out of Stock</span>` : ""}
+              </div>
+              <div><span class="pill pill-ws">Wholesale Price: ₹${Number(p.wholesalePrice) || 0}</span></div>
+            </div>
+
+            <div class="price-inputs">
+              <div>
+                <label class="pi-lbl">Your Selling Price (₹) *</label>
+                <input type="number" class="pi-inp" min="0" placeholder="e.g. ${(Number(p.wholesalePrice) || 0) + 200}"
+                  value="${p.sellingPrice !== "" && Number(p.sellingPrice) > 0 ? Number(p.sellingPrice) : ""}"
+                  oninput="onSellChange('${esc(p.id)}', this.value)" />
+              </div>
+              <div>
+                <label class="pi-lbl">MRP / Cut Price (Optional)</label>
+                <input type="number" class="pi-inp" min="0" placeholder="Optional"
+                  value="${p.mrp !== "" && Number(p.mrp) > 0 ? Number(p.mrp) : ""}"
+                  oninput="onMrpChange('${esc(p.id)}', this.value)" />
+              </div>
+              <div class="margin-txt ${mInfo.bad ? "bad" : ""}" id="mg-${esc(p.id)}">${mInfo.text}</div>
+            </div>
+
+            <div class="pub-col">
+              <label class="switch">
+                <input type="checkbox" id="chk-${esc(p.id)}" ${p.published ? "checked" : ""}
+                  onchange="onPubToggle('${esc(p.id)}', this.checked)" />
+                <span>${p.published ? "Live" : "Hidden"}</span>
+              </label>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.onSellChange = function (pid, val) {
+      const p = ITEMS.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      const num = Math.max(0, Math.round(Number(val) || 0));
+      p.sellingPrice = num > 0 ? num : "";
+      if (num > 0 && p.isNew && !p._manualHide) {
+        p.published = true;
+        const chk = $("chk-" + pid);
+        if (chk) { chk.checked = true; chk.nextElementSibling.textContent = "Live"; }
+      }
+      const mInfo = calcMarginHtml(p.wholesalePrice, p.sellingPrice);
+      const mg = $("mg-" + pid);
+      if (mg) { mg.textContent = mInfo.text; mg.classList.toggle("bad", mInfo.bad); }
+      const card = $("pc-" + pid);
+      if (card) card.classList.toggle("is-live", p.published && num > 0);
+      updateStats();
+      setDirty(true);
+    };
+
+    window.onMrpChange = function (pid, val) {
+      const p = ITEMS.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      const num = Math.max(0, Math.round(Number(val) || 0));
+      p.mrp = num > 0 ? num : "";
+      setDirty(true);
+    };
+
+    window.onPubToggle = function (pid, checked) {
+      const p = ITEMS.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      p.published = !!checked;
+      if (!checked) p._manualHide = true;
+      const chk = $("chk-" + pid);
+      if (chk && chk.nextElementSibling) chk.nextElementSibling.textContent = checked ? "Live" : "Hidden";
+      const card = $("pc-" + pid);
+      if (card) card.classList.toggle("is-live", p.published && Number(p.sellingPrice) > 0);
+      updateStats();
+      setDirty(true);
+    };
+
+    async function doLogin(shopId, pin) {
+      if (!API_URL || !API_URL.startsWith("http")) {
+        $("l-err").textContent = "Admin code mein API_URL set nahi hai.";
+        return;
+      }
+      $("l-err").textContent = "";
+      $("l-btn").disabled = true;
+      $("l-btn").textContent = "Checking...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "partnerLogin", shopId, pin })
+        });
+        const data = await res.json();
+        if (!data || !data.success) {
+          $("l-err").textContent = (data && data.error) || "Login fail hua.";
+        } else {
+          SESSION = { shopId: data.shop.shopId, pin, liveUrl: data.shop.liveUrl || "" };
+          sessionStorage.setItem("partner_sess_v1", JSON.stringify(SESSION));
+          ITEMS = Array.isArray(data.products) ? data.products : [];
+
+          $("tb-shop-name").textContent = data.shop.shopName || "Gift Store";
+          $("tb-shop-id").textContent = `Shop ID: ${data.shop.shopId}`;
+          $("s-name").value = data.shop.shopName || "";
+          $("s-wa").value = data.shop.whatsapp || "";
+          $("s-tag").value = data.shop.tagline || "";
+          $("open-store-link").href = getCustomerUrl();
+
+          $("login-view").classList.add("hidden");
+          $("app-view").classList.remove("hidden");
+          setDirty(false);
+          renderProducts();
+        }
+      } catch (err) {
+        $("l-err").textContent = "Network error — dobara koshish karein.";
+      }
+      $("l-btn").disabled = false;
+      $("l-btn").textContent = "Login Karein";
+    }
+
+    async function saveAndPublish() {
+      const invalid = ITEMS.find(p => p.published && !(Number(p.sellingPrice) > 0));
+      if (invalid) {
+        showToast(`"${invalid.title}" Live hai — uska Selling Price daalein ya Hidden karein.`);
+        return;
+      }
+
+      const b1 = $("pub-btn-top"), b2 = $("pub-btn-bottom");
+      b1.disabled = b2.disabled = true;
+      b1.textContent = b2.textContent = "Publishing...";
+
+      const shopSettings = {
+        shopName: $("s-name").value.trim() || "Gift Store",
+        whatsapp: $("s-wa").value.replace(/\D/g, ""),
+        tagline: $("s-tag").value.trim()
+      };
+      const prices = ITEMS
+        .filter(p => Number(p.sellingPrice) > 0 || p.published)
+        .map(p => ({
+          productId: p.id,
+          sellingPrice: Number(p.sellingPrice) || 0,
+          mrp: Number(p.mrp) || 0,
+          published: !!p.published
+        }));
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "savePartnerStore",
+            shopId: SESSION.shopId,
+            pin: SESSION.pin,
+            shopSettings,
+            prices
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.success) {
+          showToast("Publish Error: " + ((data && data.error) || "Failed"));
+        } else {
+          $("tb-shop-name").textContent = shopSettings.shopName;
+          ITEMS.forEach(p => { if (Number(p.sellingPrice) > 0) p.isNew = false; });
+          setDirty(false);
+          renderProducts();
+          showToast(`✅ Published! ${data.publishedCount} products live ho gaye (1 min mein store update hoga).`);
+        }
+      } catch (err) {
+        showToast("Network error — dobara try karein.");
+      }
+      b1.disabled = b2.disabled = false;
+      b1.textContent = "🚀 Save & Publish";
+      b2.textContent = "🚀 Save & Publish Store";
+    }
+
+    // Events
+    $("login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      doLogin($("l-shop").value.trim(), $("l-pin").value.trim());
+    });
+    $("pub-btn-top").addEventListener("click", saveAndPublish);
+    $("pub-btn-bottom").addEventListener("click", saveAndPublish);
+    $("toggle-settings").addEventListener("click", () => $("settings-body").classList.toggle("hidden"));
+    ["s-name", "s-wa", "s-tag"].forEach(id => $(id).addEventListener("input", () => setDirty(true)));
+    $("search-inp").addEventListener("input", e => { QUERY = e.target.value || ""; renderProducts(); });
+    document.querySelectorAll(".tbtn").forEach(b => {
+      b.addEventListener("click", () => {
+        FILTER = b.getAttribute("data-f") || "all";
+        document.querySelectorAll(".tbtn").forEach(x => x.classList.toggle("active", x === b));
+        renderProducts();
+      });
+    });
+    $("copy-link-btn").addEventListener("click", async () => {
+      const u = getCustomerUrl();
+      try { await navigator.clipboard.writeText(u); showToast("Customer store link copy ho gaya!"); }
+      catch (_) { prompt("Customer Store Link:", u); }
+    });
+    $("logout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem("partner_sess_v1");
+      location.reload();
+    });
+
+    // Prefill ?shop= or restore session
+    const urlShop = new URLSearchParams(location.search).get("shop");
+    if (urlShop) $("l-shop").value = urlShop;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("partner_sess_v1") || "null");
+      if (saved && saved.shopId && saved.pin) {
+        $("l-shop").value = saved.shopId;
+        $("l-pin").value = saved.pin;
+        doLogin(saved.shopId, saved.pin);
+      }
+    } catch (_) {}
+  </script>
+</body>
+</html>
