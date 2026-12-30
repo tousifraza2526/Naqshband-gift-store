@@ -4,8 +4,25 @@
     "name": "Naqshband Gift Store",
     "whatsapp": "917434836941",
     "tagline": "Handcrafted Custom Gifts",
-    "updatedAt": "2026-12-30T02:34:29.471Z"
+    "updatedAt": "2026-12-30T02:36:19.215Z"
   },
-  "categories": [],
-  "products": []
+  "categories": [
+    {
+      "id": "handmade-rhinstone-water-bottle",
+      "name": "Handmade Rhinstone Water Bottle"
+    }
+  ],
+  "products": [
+    {
+      "id": "228",
+      "title": "Handcrafted Crystal Rhinestone Tumbler with Handle & Straw",
+      "category": "handmade-rhinstone-water-bottle",
+      "categoryName": "Handmade Rhinstone Water Bottle",
+      "description": "Add luxury sparkle to every sip with this hand-embellished insulated tumbler, intricately covered in dazzling Crystal AB rhinestones. Complete with a sturdy handle, lid, and reusable straw — custom colors are available on order.",
+      "image": "https://razacustomcraft.in/assets/images/prod_1798541920961.webp",
+      "inStock": true,
+      "price": 1500,
+      "mrp": 0
+    }
+  ]
 }
